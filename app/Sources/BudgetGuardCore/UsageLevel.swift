@@ -12,6 +12,6 @@ public enum UsageLevel: Equatable {
     }
 }
 
-public enum UsageFetchError: Error, Equatable {
+public enum UsageFetchError: String, Error, Equatable, Codable {
     case notLoggedIn, network, cloudflare, rateLimited, unsupportedPlan, malformed
 }

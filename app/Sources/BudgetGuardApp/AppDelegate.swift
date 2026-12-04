@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let statusItem = StatusItemController()
     private let notifier = Notifier()
     private let alerts = AlertTracker(store: UserDefaultsAlertStateStore(defaults: .standard))
-    private lazy var webSource = WebSessionSource()
+    private let webSource = IsolatedWebSource()
     private lazy var claudeCodeSource = ClaudeCodeSource()
     private lazy var loop = RefreshLoop(sourceProvider: { [unowned self] () -> UsageSource in
         if SourceKind.current == .claudeCode { return self.claudeCodeSource }

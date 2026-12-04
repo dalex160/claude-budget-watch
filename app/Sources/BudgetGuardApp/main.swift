@@ -1,6 +1,9 @@
 import AppKit
 
 let args = CommandLine.arguments
+if args.contains(IsolatedWebSource.flag) {
+    MainActor.assumeIsolated { FetchWorker.run() }
+}
 if let i = args.firstIndex(of: "--probe"), i + 1 < args.count {
     MainActor.assumeIsolated { Probe.run(args[i + 1]) }
 }
