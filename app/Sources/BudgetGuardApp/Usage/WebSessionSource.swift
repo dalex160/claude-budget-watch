@@ -34,19 +34,7 @@ final class WebSessionSource: NSObject, UsageSource, WKNavigationDelegate {
 
     func fetchSnapshot() async throws -> UsageSnapshot {
         guard await ensurePage() else { throw UsageFetchError.network }
-        let orgs = try await fetchJSON(path: "/api/organizations")
-        if let e = ResponseClassifier.error(status: orgs.status, body: orgs.body) { throw e }
-        let uuid: String
-        do { uuid = try UsageParser.organizationID(fromOrganizationsJSON: Data(orgs.body.utf8)) }
-        catch UsageParseError.noOrganization { throw UsageFetchError.unsupportedPlan }
-        catch { throw UsageFetchError.malformed }
-
-        guard OrganizationID.isSafe(uuid) else { throw UsageFetchError.malformed }
-        let usage = try await fetchJSON(path: "/api/organizations/\(uuid)/usage")
-        if let e = ResponseClassifier.error(status: usage.status, body: usage.body) { throw e }
-        do { return try UsageParser.snapshot(fromUsageJSON: Data(usage.body.utf8), now: Date()) }
-        catch UsageParseError.noWeeklyLimit { throw UsageFetchError.unsupportedPlan }
-        catch { throw UsageFetchError.malformed }
+        return try await UsageFetcher.snapshot { try await self.fetchJSON(path: $0) }
     }
 
     // MARK: - Page lifecycle

@@ -49,9 +49,14 @@ enum FetchWorker {
             emit(.failure(.network))
         }
         Task { @MainActor in
-            let source = WebSessionSource()
             do {
-                emit(.success(try await withTimeout(seconds: budget) { try await source.fetchSnapshot() }))
+                emit(.success(try await withTimeout(seconds: budget) {
+                    do { return try await DirectSessionSource().fetchSnapshot() }
+                    catch let e as UsageFetchError where e.retryWithFullPage {
+                        // Loading the real page passes browser checks and lets claude.ai renew the session.
+                        return try await WebSessionSource().fetchSnapshot()
+                    }
+                }))
             } catch let e as UsageFetchError {
                 emit(.failure(e))
             } catch {
