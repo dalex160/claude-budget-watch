@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Publie une version : build, appcast Sparkle (local), GitHub Release, commit et push de l'appcast.
+# Publie une version : build, appcast Sparkle (local), GitHub Release, commit et push de l'appcast, cask Homebrew.
 # À lancer par le propriétaire uniquement, depuis master, une fois le feu vert donné.
 set -euo pipefail
 
@@ -85,3 +85,7 @@ if ! git diff --quiet -- site/appcast.xml || [[ -n "$(git status --porcelain -- 
 fi
 git push origin master
 echo "OK : $TAG publiée, appcast mis à jour."
+
+# Homebrew : la release est déjà en ligne, un échec ici ne doit pas la faire passer pour ratée.
+"$ROOT/scripts/bump-cask.sh" "$VERSION" "$DMG" \
+    || echo "ATTENTION : cask Homebrew non mis à jour. À relancer : scripts/bump-cask.sh $VERSION \"$DMG\"" >&2
