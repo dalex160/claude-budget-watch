@@ -81,7 +81,7 @@ fi
 
 if ! git diff --quiet -- site/appcast.xml || [[ -n "$(git status --porcelain -- site/appcast.xml)" ]]; then
     git add site/appcast.xml
-    git commit -m "release: Budget Guard $VERSION" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+    git commit -m "release: Budget Guard $VERSION" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 fi
 git push origin master
 echo "OK : $TAG publiée, appcast mis à jour."
