@@ -88,12 +88,25 @@ final class StatusItemController: NSObject {
 
     // MARK: - Look
 
+    /// The menu bar turns light or dark with the wallpaper: dark shades on a light bar, light shades on a dark one.
+    private static func adaptive(light: Int, dark: Int) -> NSColor {
+        NSColor(name: nil) { appearance in
+            let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+    }
+
+    private static let normalColor = adaptive(light: 0x00571F, dark: 0x7FD99A)
+    private static let warningColor = adaptive(light: 0x8A3D00, dark: 0xFFB866)
+    private static let criticalColor = adaptive(light: 0xA8001C, dark: 0xFF8080)
+
     static func color(_ tone: DisplayTone) -> NSColor? {
         switch tone {
         case .neutral: return nil
-        case .normal: return NSColor(srgbRed: 0x7F / 255, green: 0xD9 / 255, blue: 0x9A / 255, alpha: 1)
-        case .warning: return NSColor(srgbRed: 0xFF / 255, green: 0xB8 / 255, blue: 0x66 / 255, alpha: 1)
-        case .critical: return NSColor(srgbRed: 0xFF / 255, green: 0x80 / 255, blue: 0x80 / 255, alpha: 1)
+        case .normal: return normalColor
+        case .warning: return warningColor
+        case .critical: return criticalColor
         case .stale: return NSColor(srgbRed: 0x9A / 255, green: 0x9A / 255, blue: 0x9A / 255, alpha: 1)
         }
     }
